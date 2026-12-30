@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.28729.10
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Server", "Server\Server.csproj", "{3C63A0BB-2F66-4A86-B344-F67D88BF40C3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Menadzer", "Menadzer\Menadzer.csproj", "{A51CC1A6-F393-4588-A6D1-DDCD04596DAF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Zajednicko", "Zajednicko\Zajednicko.csproj", "{4CD5C731-EE3C-4EC4-ABF2-FC457FECEF23}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3C63A0BB-2F66-4A86-B344-F67D88BF40C3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3C63A0BB-2F66-4A86-B344-F67D88BF40C3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3C63A0BB-2F66-4A86-B344-F67D88BF40C3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3C63A0BB-2F66-4A86-B344-F67D88BF40C3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A51CC1A6-F393-4588-A6D1-DDCD04596DAF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A51CC1A6-F393-4588-A6D1-DDCD04596DAF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A51CC1A6-F393-4588-A6D1-DDCD04596DAF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A51CC1A6-F393-4588-A6D1-DDCD04596DAF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4CD5C731-EE3C-4EC4-ABF2-FC457FECEF23}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4CD5C731-EE3C-4EC4-ABF2-FC457FECEF23}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4CD5C731-EE3C-4EC4-ABF2-FC457FECEF23}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4CD5C731-EE3C-4EC4-ABF2-FC457FECEF23}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
