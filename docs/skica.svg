@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" font-family="Arial">
+<rect x="0" y="0" width="1200" height="800" fill="#ffffff"/>
+<text x="600" y="38" font-size="22" font-weight="bold" text-anchor="middle">Izrada softverskog projekta: skica sistema</text>
+<!-- menadzeri -->
+<rect x="42" y="112" width="190" height="500" fill="#eef3fb" stroke="#33557f"/>
+<rect x="36" y="106" width="190" height="500" fill="#eef3fb" stroke="#33557f"/>
+<rect x="30" y="100" width="190" height="500" fill="#dbe7f7" stroke="#33557f" stroke-width="2"/>
+<text x="125" y="135" font-size="17" font-weight="bold" text-anchor="middle">Menadzer 1..N</text>
+<text x="125" y="158" font-size="13" text-anchor="middle">konzolna aplikacija</text>
+<text x="125" y="300" font-size="13" text-anchor="middle">pamti korisnicko ime</text>
+<text x="125" y="322" font-size="13" text-anchor="middle">dodaje zadatke</text>
+<text x="125" y="344" font-size="13" text-anchor="middle">prati stanje i rokove</text>
+<text x="125" y="366" font-size="13" text-anchor="middle">povecava prioritet</text>
+<!-- zaposleni -->
+<rect x="992" y="112" width="190" height="500" fill="#eef8ee" stroke="#3b7a3b"/>
+<rect x="986" y="106" width="190" height="500" fill="#eef8ee" stroke="#3b7a3b"/>
+<rect x="980" y="100" width="190" height="500" fill="#dcf0dc" stroke="#3b7a3b" stroke-width="2"/>
+<text x="1075" y="135" font-size="17" font-weight="bold" text-anchor="middle">Zaposleni 1..M</text>
+<text x="1075" y="158" font-size="13" text-anchor="middle">konzolna aplikacija</text>
+<text x="1075" y="300" font-size="13" text-anchor="middle">pamti korisnicko ime</text>
+<text x="1075" y="322" font-size="13" text-anchor="middle">preuzima zadatke</text>
+<text x="1075" y="344" font-size="13" text-anchor="middle">zavrsava zadatke</text>
+<text x="1075" y="366" font-size="13" text-anchor="middle">dodaje komentar</text>
+<!-- server -->
+<rect x="480" y="70" width="240" height="560" fill="#fdf3dc" stroke="#94701c" stroke-width="2"/>
+<text x="600" y="97" font-size="17" font-weight="bold" text-anchor="middle">Kolaborativni servis</text>
+<rect x="495" y="115" width="210" height="150" fill="#ffffff" stroke="#2166ac" stroke-width="2"/>
+<text x="600" y="180" font-size="15" font-weight="bold" text-anchor="middle">UDP uticnica : 51000</text>
+<text x="600" y="203" font-size="13" text-anchor="middle">prijava i pregled zadataka</text>
+<rect x="495" y="285" width="210" height="180" fill="#ffffff" stroke="#b2182b" stroke-width="2"/>
+<text x="600" y="360" font-size="15" font-weight="bold" text-anchor="middle">TCP uticnica : 51001</text>
+<text x="600" y="383" font-size="13" text-anchor="middle">po jedna veza za svakog klijenta</text>
+<rect x="495" y="485" width="210" height="130" fill="#ffffff" stroke="#666666"/>
+<text x="600" y="510" font-size="14" font-weight="bold" text-anchor="middle">Dictionary</text>
+<text x="600" y="532" font-size="12" text-anchor="middle">menadzer : lista zadataka</text>
+<text x="600" y="558" font-size="12" text-anchor="middle">Naziv, Zaposleni, Status,</text>
+<text x="600" y="575" font-size="12" text-anchor="middle">Rok, Prioritet, Komentar</text>
+<!-- UDP levo -->
+<g stroke="#2166ac" stroke-width="2" stroke-dasharray="7,4" fill="none">
+<path d="M242 145 H483"/><path d="M495 175 H254"/><path d="M242 215 H483"/><path d="M495 245 H254"/>
+<path d="M980 145 H717"/><path d="M705 175 H968"/></g>
+<g fill="#2166ac"><path d="M495 145 l-13 -6 v12z"/><path d="M242 175 l13 -6 v12z"/><path d="M495 215 l-13 -6 v12z"/><path d="M242 245 l13 -6 v12z"/><path d="M705 145 l13 -6 v12z"/><path d="M980 175 l-13 -6 v12z"/></g>
+<g font-size="12" text-anchor="middle" fill="#174a7c">
+<text x="362" y="138">MENADZER:[korisnicko ime]</text><text x="368" y="168">IP:port TCP uticnice</text>
+<text x="362" y="208">ZADACI:[korisnicko ime]</text><text x="368" y="238">lista zadataka</text>
+<text x="842" y="138">ZAPOSLENI:[korisnicko ime]</text><text x="842" y="168">IP:port TCP uticnice</text></g>
+<!-- TCP -->
+<g stroke="#b2182b" stroke-width="2" fill="none">
+<path d="M242 310 H483"/><path d="M242 350 H483"/><path d="M242 390 H483"/><path d="M495 430 H254"/>
+<path d="M980 310 H717"/><path d="M980 340 H717"/><path d="M705 370 H968"/><path d="M980 400 H717"/><path d="M980 430 H717"/><path d="M705 458 H968"/></g>
+<g fill="#b2182b"><path d="M495 310 l-13 -6 v12z"/><path d="M495 350 l-13 -6 v12z"/><path d="M495 390 l-13 -6 v12z"/><path d="M242 430 l13 -6 v12z"/>
+<path d="M705 310 l13 -6 v12z"/><path d="M705 340 l13 -6 v12z"/><path d="M980 370 l-13 -6 v12z"/><path d="M705 400 l13 -6 v12z"/><path d="M705 430 l13 -6 v12z"/><path d="M980 458 l-13 -6 v12z"/></g>
+<g font-size="12" text-anchor="middle" fill="#7c1420">
+<text x="362" y="303">MENADZER:[korisnicko ime]</text><text x="362" y="343">objekat ZadatakProjekta</text><text x="362" y="383">[nazivZadatka]:[novi prioritet]</text><text x="368" y="423">OK / GRESKA:[opis]</text>
+<text x="842" y="303">ZAPOSLENI:[korisnicko ime]</text><text x="842" y="333">LISTA</text><text x="842" y="363">lista sortirana po prioritetu</text><text x="842" y="393">[naziv zadatka]</text><text x="842" y="423">[naziv zadatka]:Zavrsen(:[komentar])</text><text x="842" y="451">OK / GRESKA:[opis]</text></g>
+<!-- legenda i obrada -->
+<path d="M40 660 H100" stroke="#2166ac" stroke-width="2" stroke-dasharray="7,4"/><text x="110" y="665" font-size="13">UDP: prijava i preuzimanje informacija</text>
+<path d="M40 690 H100" stroke="#b2182b" stroke-width="2"/><text x="110" y="695" font-size="13">TCP: promene stanja sistema i rad zaposlenog</text>
+<text x="40" y="735" font-size="13" font-weight="bold">Obrada na serveru:</text>
+<text x="170" y="735" font-size="13">jedna petlja proverava sve uticnice (polling), prima poruku, menja podatke u Dictionary-ju i salje odgovor istom klijentu.</text>
+<text x="40" y="765" font-size="13" font-weight="bold">Status zadatka:</text>
+<text x="170" y="765" font-size="13">Na cekanju, zatim U toku (zaposleni ga je preuzeo), zatim Zavrsen.</text>
+</svg>
