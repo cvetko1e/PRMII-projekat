@@ -189,8 +189,14 @@ namespace Server
                         odgovor = PrijaviTcp(poruka);
                     else if (klijent.Uloga == "MENADZER")
                         odgovor = PromeniPrioritet(poruka);
+                    else if (poruka == "LISTA")
+                    {
+                        // Jedini odgovor koji nije tekst, nego serijalizovana lista
+                        klijent.Uticnica.Send(Serijalizuj(ZadaciZaposlenog()));
+                        return;
+                    }
                     else
-                        odgovor = "GRESKA:Nepoznata poruka"; // poruke zaposlenog su zadatak 6
+                        odgovor = PromeniStatus(poruka);
                 }
 
                 klijent.Uticnica.Send(Encoding.UTF8.GetBytes(odgovor));
@@ -255,6 +261,53 @@ namespace Server
                     return "GRESKA:Veci prioritet znaci manji broj od trenutnog";
 
                 zadatak.Prioritet = noviPrioritet;
+                return "OK";
+            }
+            return "GRESKA:Zadatak ne postoji";
+        }
+
+        // Zadaci dodeljeni prijavljenom zaposlenom, od svih menadzera
+        static List<ZadatakProjekta> ZadaciZaposlenog()
+        {
+            List<ZadatakProjekta> rezultat = new List<ZadatakProjekta>();
+            foreach (List<ZadatakProjekta> lista in zadaci.Values)
+            {
+                foreach (ZadatakProjekta zadatak in lista)
+                {
+                    if (zadatak.Zaposleni == klijent.KorisnickoIme)
+                        rezultat.Add(zadatak);
+                }
+            }
+
+            // Rastuce, jer manji broj znaci veci prioritet
+            rezultat.Sort((a, b) => a.Prioritet.CompareTo(b.Prioritet));
+            return rezultat;
+        }
+
+        // Poruka "[naziv zadatka]" preuzima zadatak, a "[naziv zadatka]:Zavrsen" ga zavrsava
+        static string PromeniStatus(string poruka)
+        {
+            string[] delovi = poruka.Split(':');
+            if (delovi.Length > 2 || (delovi.Length == 2 && delovi[1] != "Zavrsen"))
+                return "GRESKA:Neispravna poruka";
+
+            foreach (ZadatakProjekta zadatak in ZadaciZaposlenog())
+            {
+                if (zadatak.Naziv != delovi[0])
+                    continue;
+
+                if (delovi.Length == 1)
+                {
+                    if (zadatak.Status != StatusZadatka.NaCekanju)
+                        return "GRESKA:Zadatak nije na cekanju";
+                    zadatak.Status = StatusZadatka.UToku;
+                }
+                else
+                {
+                    if (zadatak.Status != StatusZadatka.UToku)
+                        return "GRESKA:Zadatak nije u toku";
+                    zadatak.Status = StatusZadatka.Zavrsen;
+                }
                 return "OK";
             }
             return "GRESKA:Zadatak ne postoji";
