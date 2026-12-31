@@ -135,7 +135,7 @@ namespace Server
             return SERVER_IP + ":" + TCP_PORT;
         }
 
-        // Zadaci menadzera koji su "Na cekanju" ili "U toku"
+        // Zadaci menadzera koji su "Na cekanju" ili "U toku", i zavrseni koji imaju komentar
         static List<ZadatakProjekta> ZadaciZaPregled(string menadzer)
         {
             List<ZadatakProjekta> rezultat = new List<ZadatakProjekta>();
@@ -144,7 +144,7 @@ namespace Server
 
             foreach (ZadatakProjekta zadatak in zadaci[menadzer])
             {
-                if (zadatak.Status != StatusZadatka.Zavrsen)
+                if (zadatak.Status != StatusZadatka.Zavrsen || !string.IsNullOrWhiteSpace(zadatak.Komentar))
                     rezultat.Add(zadatak);
             }
             return rezultat;
@@ -295,11 +295,12 @@ namespace Server
             return rezultat;
         }
 
-        // Poruka "[naziv zadatka]" preuzima zadatak, a "[naziv zadatka]:Zavrsen" ga zavrsava
+        // Poruka "[naziv zadatka]" preuzima zadatak, a "[naziv zadatka]:Zavrsen" ga zavrsava, uz opcioni ":[komentar]"
         static string PromeniStatus(Klijent klijent, string poruka)
         {
-            string[] delovi = poruka.Split(':');
-            if (delovi.Length > 2 || (delovi.Length == 2 && delovi[1] != "Zavrsen"))
+            // Najvise tri dela, jer komentar sme da sadrzi dvotacku
+            string[] delovi = poruka.Split(new[] { ':' }, 3);
+            if (delovi.Length > 1 && delovi[1] != "Zavrsen")
                 return "GRESKA:Neispravna poruka";
 
             foreach (ZadatakProjekta zadatak in ZadaciZaposlenog(klijent))
@@ -318,6 +319,8 @@ namespace Server
                     if (zadatak.Status != StatusZadatka.UToku)
                         return "GRESKA:Zadatak nije u toku";
                     zadatak.Status = StatusZadatka.Zavrsen;
+                    if (delovi.Length == 3)
+                        zadatak.Komentar = delovi[2];
                 }
                 return "OK";
             }

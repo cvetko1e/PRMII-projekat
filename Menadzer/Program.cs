@@ -136,12 +136,34 @@ namespace Menadzer
             List<ZadatakProjekta> zadaci = PreuzmiZadatke();
             if (zadaci == null)
                 return;
-            if (zadaci.Count == 0)
+
+            // Server salje i zavrsene zadatke koji imaju komentar, oni se ispisuju posebno
+            List<ZadatakProjekta> aktivni = new List<ZadatakProjekta>();
+            List<ZadatakProjekta> zavrseni = new List<ZadatakProjekta>();
+            foreach (ZadatakProjekta zadatak in zadaci)
             {
-                Console.WriteLine("Nema zadataka na cekanju ili u toku.");
-                return;
+                if (zadatak.Status == StatusZadatka.Zavrsen)
+                    zavrseni.Add(zadatak);
+                else
+                    aktivni.Add(zadatak);
             }
-            IspisiZadatke(zadaci);
+
+            if (aktivni.Count == 0)
+                Console.WriteLine("Nema zadataka na cekanju ili u toku.");
+            else
+                IspisiZadatke(aktivni);
+
+            if (zavrseni.Count > 0)
+                IspisiKomentare(zavrseni);
+        }
+
+        static void IspisiKomentare(List<ZadatakProjekta> zadaci)
+        {
+            Console.WriteLine();
+            Console.WriteLine("Zavrseni zadaci sa komentarom:");
+            Console.WriteLine("{0,-25}{1,-15}{2}", "Naziv", "Zaposleni", "Komentar");
+            foreach (ZadatakProjekta zadatak in zadaci)
+                Console.WriteLine("{0,-25}{1,-15}{2}", zadatak.Naziv, zadatak.Zaposleni, zadatak.Komentar);
         }
 
         // Prioritet se povecava zadacima na cekanju kojima je ostao dan ili dva do roka

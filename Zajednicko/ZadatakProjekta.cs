@@ -11,6 +11,8 @@ namespace Zajednicko
         public DateTime Rok { get; set; }
         // Manji broj znaci veci prioritet
         public int Prioritet { get; set; }
+        // Opciono, zaposleni ga dodaje kada zavrsi zadatak
+        public string Komentar { get; set; }
 
         // Do isteka roka je ostao jedan dan ili dva dana
         public bool BlizuRoka()

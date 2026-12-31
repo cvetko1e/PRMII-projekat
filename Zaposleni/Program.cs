@@ -114,12 +114,24 @@ namespace Zaposleni
                 else if (izbor == "2")
                     Console.WriteLine("Odgovor servera: {0}", PosaljiTekst(UnesiTekst("Naziv zadatka: ")));
                 else if (izbor == "3")
-                    Console.WriteLine("Odgovor servera: {0}", PosaljiTekst(UnesiTekst("Naziv zadatka: ") + ":Zavrsen"));
+                    ZavrsiZadatak();
                 else if (izbor == "0" || izbor == null)
                     return;
                 else
                     Console.WriteLine("Nepostojeca opcija.");
             }
+        }
+
+        static void ZavrsiZadatak()
+        {
+            string poruka = UnesiTekst("Naziv zadatka: ") + ":Zavrsen";
+            Console.Write("Komentar (Enter ako ga nema): ");
+            string komentar = (Console.ReadLine() ?? "").Trim();
+            // Komentar je opcion i dodaje se na postojecu poruku
+            if (komentar != "")
+                poruka += ":" + komentar;
+
+            Console.WriteLine("Odgovor servera: {0}", PosaljiTekst(poruka));
         }
 
         // Server salje listu vec sortiranu po prioritetu
