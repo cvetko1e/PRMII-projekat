@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
-using System.Runtime.Serialization;
 using System.Runtime.Serialization.Formatters.Binary;
 using System.Text;
 using System.Threading;
@@ -24,8 +23,8 @@ namespace Server
         static Socket udpUticnica;
         static Socket tcpUticnica;
 
-        // Za sada server istovremeno opsluzuje jednu TCP vezu (vise klijenata je zadatak 7)
-        static Klijent klijent = null;
+        // Svi klijenti koji su trenutno povezani preko TCP-a
+        static List<Klijent> klijenti = new List<Klijent>();
 
         static void Main(string[] args)
         {
@@ -39,6 +38,10 @@ namespace Server
                 tcpUticnica = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
                 tcpUticnica.Bind(new IPEndPoint(IPAddress.Any, TCP_PORT));
                 tcpUticnica.Listen(10);
+
+                // Neblokirajuci rezim, da nijedan poziv ne zaustavi petlju
+                udpUticnica.Blocking = false;
+                tcpUticnica.Blocking = false;
             }
             catch (SocketException ex)
             {
@@ -53,18 +56,18 @@ namespace Server
             bool kraj = false;
             while (!kraj)
             {
-                // Poll proverava da li je nesto stiglo, pa cekanje na jednu uticnicu ne zaustavlja drugu
+                // Polling: u svakom prolazu se svaka uticnica pita da li je nesto stiglo
                 if (udpUticnica.Poll(0, SelectMode.SelectRead))
                     ObradiUdpPoruku();
 
-                if (klijent == null)
+                if (tcpUticnica.Poll(0, SelectMode.SelectRead))
+                    PrihvatiKlijenta();
+
+                // Unazad, da uklanjanje klijenta iz liste ne preskoci sledeceg
+                for (int i = klijenti.Count - 1; i >= 0; i--)
                 {
-                    if (tcpUticnica.Poll(0, SelectMode.SelectRead))
-                        PrihvatiKlijenta();
-                }
-                else if (klijent.Uticnica.Poll(0, SelectMode.SelectRead))
-                {
-                    ObradiTcpPoruku();
+                    if (klijenti[i].Uticnica.Poll(0, SelectMode.SelectRead))
+                        ObradiTcpPoruku(klijenti[i]);
                 }
 
                 if (Console.KeyAvailable && Console.ReadKey(true).Key == ConsoleKey.Escape)
@@ -74,8 +77,8 @@ namespace Server
                 Thread.Sleep(100);
             }
 
-            if (klijent != null)
-                PrekiniVezu();
+            for (int i = klijenti.Count - 1; i >= 0; i--)
+                PrekiniVezu(klijenti[i]);
             tcpUticnica.Close();
             udpUticnica.Close();
         }
@@ -103,6 +106,9 @@ namespace Server
             }
             catch (SocketException ex)
             {
+                // WouldBlock nije greska, samo jos nema podataka
+                if (ex.SocketErrorCode == SocketError.WouldBlock)
+                    return;
                 // Na primer ConnectionReset, kada se klijent ugasio pre odgovora
                 Console.WriteLine("UDP greska: {0}", ex.SocketErrorCode);
             }
@@ -151,16 +157,19 @@ namespace Server
             try
             {
                 Socket prihvacena = tcpUticnica.Accept();
-                klijent = new Klijent { Uticnica = prihvacena };
+                prihvacena.Blocking = false;
+                klijenti.Add(new Klijent { Uticnica = prihvacena });
                 Console.WriteLine("Uspostavljena TCP veza: {0}", prihvacena.RemoteEndPoint);
             }
             catch (SocketException ex)
             {
+                if (ex.SocketErrorCode == SocketError.WouldBlock)
+                    return;
                 Console.WriteLine("TCP greska: {0}", ex.SocketErrorCode);
             }
         }
 
-        static void ObradiTcpPoruku()
+        static void ObradiTcpPoruku(Klijent klijent)
         {
             byte[] bafer = new byte[BUFFER_SIZE];
 
@@ -170,7 +179,7 @@ namespace Server
                 if (brojBajtova == 0)
                 {
                     // Klijent je zatvorio vezu
-                    PrekiniVezu();
+                    PrekiniVezu(klijent);
                     return;
                 }
 
@@ -178,7 +187,7 @@ namespace Server
                 if (bafer[0] == 0)
                 {
                     // Serijalizovan objekat pocinje bajtom 0, a tekst nikada
-                    odgovor = DodajZadatak(bafer, brojBajtova);
+                    odgovor = DodajZadatak(klijent, bafer, brojBajtova);
                 }
                 else
                 {
@@ -186,30 +195,32 @@ namespace Server
                     Console.WriteLine("TCP {0}: {1}", klijent.Uticnica.RemoteEndPoint, poruka);
 
                     if (klijent.Uloga == null)
-                        odgovor = PrijaviTcp(poruka);
+                        odgovor = PrijaviTcp(klijent, poruka);
                     else if (klijent.Uloga == "MENADZER")
-                        odgovor = PromeniPrioritet(poruka);
+                        odgovor = PromeniPrioritet(klijent, poruka);
                     else if (poruka == "LISTA")
                     {
                         // Jedini odgovor koji nije tekst, nego serijalizovana lista
-                        klijent.Uticnica.Send(Serijalizuj(ZadaciZaposlenog()));
+                        klijent.Uticnica.Send(Serijalizuj(ZadaciZaposlenog(klijent)));
                         return;
                     }
                     else
-                        odgovor = PromeniStatus(poruka);
+                        odgovor = PromeniStatus(klijent, poruka);
                 }
 
                 klijent.Uticnica.Send(Encoding.UTF8.GetBytes(odgovor));
             }
             catch (SocketException ex)
             {
+                if (ex.SocketErrorCode == SocketError.WouldBlock)
+                    return;
                 Console.WriteLine("TCP greska: {0}", ex.SocketErrorCode);
-                PrekiniVezu();
+                PrekiniVezu(klijent);
             }
         }
 
         // Prva TCP poruka je ista kao UDP prijava, da bi server znao cija je veza
-        static string PrijaviTcp(string poruka)
+        static string PrijaviTcp(Klijent klijent, string poruka)
         {
             string odgovor = Prijavi(poruka);
             if (odgovor.StartsWith("GRESKA"))
@@ -221,7 +232,7 @@ namespace Server
             return "OK";
         }
 
-        static string DodajZadatak(byte[] bafer, int brojBajtova)
+        static string DodajZadatak(Klijent klijent, byte[] bafer, int brojBajtova)
         {
             if (klijent.Uloga != "MENADZER")
                 return "GRESKA:Samo menadzer dodaje zadatke";
@@ -243,7 +254,7 @@ namespace Server
         }
 
         // Poruka u formatu "[nazivZadatka]:[novi prioritet]"
-        static string PromeniPrioritet(string poruka)
+        static string PromeniPrioritet(Klijent klijent, string poruka)
         {
             string[] delovi = poruka.Split(':');
             int noviPrioritet;
@@ -267,7 +278,7 @@ namespace Server
         }
 
         // Zadaci dodeljeni prijavljenom zaposlenom, od svih menadzera
-        static List<ZadatakProjekta> ZadaciZaposlenog()
+        static List<ZadatakProjekta> ZadaciZaposlenog(Klijent klijent)
         {
             List<ZadatakProjekta> rezultat = new List<ZadatakProjekta>();
             foreach (List<ZadatakProjekta> lista in zadaci.Values)
@@ -285,13 +296,13 @@ namespace Server
         }
 
         // Poruka "[naziv zadatka]" preuzima zadatak, a "[naziv zadatka]:Zavrsen" ga zavrsava
-        static string PromeniStatus(string poruka)
+        static string PromeniStatus(Klijent klijent, string poruka)
         {
             string[] delovi = poruka.Split(':');
             if (delovi.Length > 2 || (delovi.Length == 2 && delovi[1] != "Zavrsen"))
                 return "GRESKA:Neispravna poruka";
 
-            foreach (ZadatakProjekta zadatak in ZadaciZaposlenog())
+            foreach (ZadatakProjekta zadatak in ZadaciZaposlenog(klijent))
             {
                 if (zadatak.Naziv != delovi[0])
                     continue;
@@ -313,7 +324,7 @@ namespace Server
             return "GRESKA:Zadatak ne postoji";
         }
 
-        static void PrekiniVezu()
+        static void PrekiniVezu(Klijent klijent)
         {
             Console.WriteLine("Prekinuta TCP veza: {0}", klijent.KorisnickoIme);
             try
@@ -325,7 +336,7 @@ namespace Server
                 // Veza je vec prekinuta sa druge strane
             }
             klijent.Uticnica.Close();
-            klijent = null;
+            klijenti.Remove(klijent);
         }
 
         // --------------------------- Pomocne ---------------------------
@@ -369,8 +380,9 @@ namespace Server
                     return bf.Deserialize(ms) as ZadatakProjekta;
                 }
             }
-            catch (SerializationException)
+            catch (Exception)
             {
+                // Za ostecene podatke BinaryFormatter baca razlicite izuzetke, a server mora da nastavi rad
                 return null;
             }
         }
